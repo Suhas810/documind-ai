@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0B0D12; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: #0B0D12; }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+
+@layer components {
+  .card { @apply rounded-xl border border-line bg-card; }
+  .button-primary { @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#9A8EFF]; }
+  .button-secondary { @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-card px-4 py-2.5 text-sm font-medium text-white transition hover:border-[#3A4254] hover:bg-elevated; }
+  .icon-button { @apply inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted transition hover:bg-elevated hover:text-white; }
+  .input { @apply h-10 rounded-lg border border-line bg-card px-3 text-sm text-white outline-none transition placeholder:text-[#697184] focus:border-accent/70; }
+  .nav-item { @apply flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-muted transition hover:bg-elevated hover:text-white; }
+  .nav-active { @apply bg-accent/10 text-[#C9C3FF]; }
+  .menu-item { @apply flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-muted transition hover:bg-elevated hover:text-white; }
+  .menu-item span { @apply flex min-w-0 flex-col; }
+  .menu-item b { @apply text-xs font-medium; }
+  .menu-item small { @apply mt-0.5 text-[10px] text-muted; }
+}
+
+.chat-scroll { scrollbar-width: thin; scrollbar-color: #252B38 transparent; }
+.markdown h1, .markdown h2, .markdown h3 { margin: 1rem 0 .5rem; font-weight: 600; }
+.markdown h1 { font-size: 1.25rem; }
+.markdown h2 { font-size: 1.1rem; }
+.markdown h3 { font-size: 1rem; }
+.markdown p { margin: .35rem 0; }
+.markdown ul, .markdown ol { margin: .5rem 0; padding-left: 1.25rem; }
+.markdown ul { list-style: disc; }
+.markdown ol { list-style: decimal; }
+.markdown strong { color: #F4F5F7; }
+.markdown code { border-radius: 4px; background: #0B0D12; padding: 2px 5px; font-size: .85em; }
+.markdown pre { overflow-x: auto; border: 1px solid #252B38; border-radius: 8px; background: #0B0D12; padding: 12px; }
+.markdown table { width: 100%; border-collapse: collapse; }
+.markdown th, .markdown td { border: 1px solid #252B38; padding: 6px 8px; text-align: left; }
+.typing { display: flex; gap: 3px; }
+.typing i { width: 4px; height: 4px; border-radius: 50%; background: #9299AA; animation: pulse 1s infinite ease-in-out; }
+.typing i:nth-child(2) { animation-delay: .15s; }
+.typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes pulse { 0%, 100% { opacity: .35; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }

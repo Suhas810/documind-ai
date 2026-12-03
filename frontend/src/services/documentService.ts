@@ -1,0 +1,31 @@
+import { api, isMockMode } from './api'
+import { mockDocuments } from '../data/mock'
+import type { DocFile } from '../types'
+
+export const documentService = {
+  async list(): Promise<DocFile[]> {
+    if (isMockMode) return mockDocuments
+    const { data } = await api.get('/api/documents')
+    return data
+  },
+  async upload(files: File[]): Promise<DocFile[]> {
+    if (isMockMode) {
+      return files.map((file, i) => ({
+        id: `upload-${Date.now()}-${i}`,
+        name: file.name,
+        format: (file.name.split('.').pop()?.toUpperCase() || 'PDF') as 'PDF' | 'DOCX' | 'TXT',
+        size: `${(file.size / 1024 / 1024).toFixed(1)} MB`,
+        uploadedAt: 'Just now',
+        status: 'Indexed',
+      }))
+    }
+    const form = new FormData()
+    files.forEach(file => form.append('files', file))
+    const { data } = await api.post('/api/documents/upload', form)
+    return data
+  },
+  async remove(id: string): Promise<void> {
+    if (isMockMode) return
+    await api.delete(`/api/documents/${id}`)
+  },
+}
