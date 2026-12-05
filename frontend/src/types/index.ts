@@ -6,6 +6,7 @@ export interface DocFile {
   format: 'PDF' | 'DOCX' | 'TXT' | 'PNG' | 'JPG' | 'JPEG' | 'WEBP'
   size: string
   uploadedAt: string
+  createdAt?: string
   status: DocumentStatus
   pages?: number
   chunks?: number
@@ -16,6 +17,7 @@ export interface Conversation {
   title: string
   documentName: string
   updatedAt: string
+  createdAt?: string
   group: 'Today' | 'Yesterday' | 'Previous 7 Days' | 'Older'
 }
 

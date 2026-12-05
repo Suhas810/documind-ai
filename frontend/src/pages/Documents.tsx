@@ -22,7 +22,7 @@ export function Documents() {
     try { const uploaded = await documentService.upload(files); setDocuments(current => [...uploaded, ...current]) } catch { alert('Upload failed. Check the backend connection.') }
     finally { setUploading(false); setUploadOpen(false) }
   }, [])
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: { 'application/pdf': ['.pdf'], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'], 'text/plain': ['.txt'] }, maxSize: 25 * 1024 * 1024, multiple: true })
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: { 'application/pdf': ['.pdf'], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'], 'text/plain': ['.txt'], 'image/png': ['.png'], 'image/jpeg': ['.jpg', '.jpeg'], 'image/webp': ['.webp'] }, maxSize: 25 * 1024 * 1024, multiple: true })
 
   const filtered = documents.filter(d => d.name.toLowerCase().includes(query.toLowerCase()) && (type === 'ALL' || d.format === type)).sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name) : sort === 'size' ? b.size.localeCompare(a.size) : 0)
 
@@ -39,7 +39,7 @@ export function Documents() {
 
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <label className="relative min-w-[220px] flex-1"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search documents" className="input pl-9" /></label>
-        <select value={type} onChange={e => setType(e.target.value)} className="input w-auto"><option value="ALL">All file types</option><option>PDF</option><option>DOCX</option><option>TXT</option></select>
+        <select value={type} onChange={e => setType(e.target.value)} className="input w-auto"><option value="ALL">All file types</option><option>PDF</option><option>DOCX</option><option>TXT</option><option>PNG</option><option>JPG</option><option>JPEG</option><option>WEBP</option></select>
         <select value={sort} onChange={e => setSort(e.target.value)} className="input w-auto"><option value="date">Sort by date</option><option value="name">Sort by name</option><option value="size">Sort by size</option></select>
         <div className="flex rounded-lg border border-line p-1"><button onClick={() => setView('grid')} className={`icon-button ${view === 'grid' ? 'bg-elevated text-white' : ''}`}><Grid2X2 size={15} /></button><button onClick={() => setView('list')} className={`icon-button ${view === 'list' ? 'bg-elevated text-white' : ''}`}><List size={15} /></button></div>
       </div>

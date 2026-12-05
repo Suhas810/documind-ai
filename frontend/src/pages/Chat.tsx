@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { motion } from 'framer-motion'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Bot, FileText, PanelRightClose, PanelRightOpen, Copy, RefreshCw, ThumbsUp, ThumbsDown, ChevronDown, Trash2 } from 'lucide-react'
 import type { ChatMessage, DocFile } from '../types'
 import { chatService } from '../services/chatService'
@@ -11,6 +12,9 @@ import { ChatComposer, type AttachmentItem } from '../components/chat/ChatCompos
 const prompts = ['Summarize my document.', 'Find key insights.', 'Explain complex concepts.', 'Compare two documents.']
 
 export function Chat({ embedded = false }: { embedded?: boolean }) {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [initialPrompt, setInitialPrompt] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [loading, setLoading] = useState(false)
   const [panelOpen, setPanelOpen] = useState(true)
@@ -22,6 +26,18 @@ export function Chat({ embedded = false }: { embedded?: boolean }) {
   useEffect(() => {
     documentService.list().then(setDocuments).catch(() => setDocuments([]))
   }, [])
+
+  useEffect(() => {
+    const routeState = location.state as { initialPrompt?: string; documentId?: string } | null
+    if (!routeState) return
+    if (routeState.initialPrompt) setInitialPrompt(routeState.initialPrompt)
+    if (routeState.documentId && documents.length === 0) return
+    if (routeState.documentId) {
+      const selected = documents.find(document => document.id === routeState.documentId)
+      if (selected) setSelectedExisting(current => current.some(document => document.id === selected.id) ? current : [...current, selected])
+    }
+    navigate(location.pathname, { replace: true, state: null })
+  }, [documents, location.key, location.pathname, location.state, navigate])
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
@@ -115,6 +131,7 @@ export function Chat({ embedded = false }: { embedded?: boolean }) {
           onAddFiles={addFiles}
           onRemoveAttachment={removeAttachment}
           onSend={send}
+          initialValue={initialPrompt}
           existingDocuments={documents}
           onBrowseDocument={document => setSelectedExisting(current => current.some(item => item.id === document.id) ? current : [...current, document as DocFile])}
         />

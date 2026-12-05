@@ -1,6 +1,7 @@
 import { api, isMockMode } from './api'
 import { mockDocuments } from '../data/mock'
 import type { DocFile } from '../types'
+import type { AxiosProgressEvent } from 'axios'
 
 export const documentService = {
   async list(): Promise<DocFile[]> {
@@ -8,7 +9,7 @@ export const documentService = {
     const { data } = await api.get('/api/documents')
     return data
   },
-  async upload(files: File[]): Promise<DocFile[]> {
+  async upload(files: File[], onProgress?: (progress: number) => void): Promise<DocFile[]> {
     if (isMockMode) {
       return files.map((file, i) => ({
         id: `upload-${Date.now()}-${i}`,
@@ -21,7 +22,11 @@ export const documentService = {
     }
     const form = new FormData()
     files.forEach(file => form.append('files', file))
-    const { data } = await api.post('/api/documents/upload', form)
+    const { data } = await api.post('/api/documents/upload', form, {
+      onUploadProgress: (event: AxiosProgressEvent) => {
+        if (event.total) onProgress?.(Math.round((event.loaded / event.total) * 100))
+      },
+    })
     return data
   },
   async remove(id: string): Promise<void> {

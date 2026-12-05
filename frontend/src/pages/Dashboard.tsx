@@ -2,13 +2,14 @@ import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Upload, MessageSquarePlus, Files, MessagesSquare, CheckCircle2, HardDrive, MoreHorizontal, ArrowRight } from 'lucide-react'
 import { StatusIndicator } from '../components/common/StatusIndicator'
-import { isMockMode } from '../services/api'
+import { useSystemHealth } from '../context/SystemHealthContext'
 import { documentService } from '../services/documentService'
 import { chatService } from '../services/chatService'
 import type { Conversation, DocFile } from '../types'
 
 export function Dashboard() {
   const navigate = useNavigate()
+  const health = useSystemHealth()
   const [documents, setDocuments] = useState<DocFile[]>([])
   const [conversations, setConversations] = useState<Conversation[]>([])
 
@@ -49,10 +50,11 @@ export function Dashboard() {
         <div className="card">
           <div className="border-b border-line px-5 py-4"><h2 className="text-sm font-semibold">Local AI status</h2></div>
           <div className="px-5 py-3">
-            <StatusIndicator label="Ollama runtime" status={isMockMode} demo={isMockMode} />
-            <StatusIndicator label="DeepSeek-R1 1.5B" status={isMockMode} demo={isMockMode} />
-            <StatusIndicator label="Embedding engine" status={isMockMode} demo={isMockMode} />
-            <StatusIndicator label="ChromaDB" status={isMockMode} demo={isMockMode} />
+            <StatusIndicator label="API backend" status={health.backend} />
+            <StatusIndicator label="Ollama runtime" status={health.ollama} />
+            <StatusIndicator label="DeepSeek-R1 1.5B" status={health.model} />
+            <StatusIndicator label="Embedding engine" status="not-configured" />
+            <StatusIndicator label="ChromaDB" status="not-configured" />
           </div>
         </div>
       </section>

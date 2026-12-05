@@ -1,4 +1,5 @@
 from pathlib import Path
+from datetime import datetime, timezone
 from uuid import uuid4
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
@@ -126,6 +127,7 @@ async def upload_documents(files: list[UploadFile] = File(...)) -> list[dict]:
             "format": file_format,
             "size": _size_label(len(content)),
             "uploadedAt": "Just now",
+            "createdAt": datetime.now(timezone.utc).isoformat(),
             "status": "Indexed",
             "_path": str(path),
             "_text": text,

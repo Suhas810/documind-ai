@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppProvider } from './context/AppContext'
 import { AppShell } from './components/layout/AppShell'
 import { AuthProvider } from './context/AuthContext'
+import { SystemHealthProvider } from './context/SystemHealthContext'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
@@ -17,8 +18,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <AppProvider>
-          <Routes>
+        <SystemHealthProvider>
+          <AppProvider>
+            <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
@@ -31,8 +33,9 @@ export default function App() {
               <Route path="/settings" element={<Settings />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </AppProvider>
+            </Routes>
+          </AppProvider>
+        </SystemHealthProvider>
       </AuthProvider>
     </BrowserRouter>
   )

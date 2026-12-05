@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from difflib import SequenceMatcher
 from uuid import uuid4
 
@@ -68,6 +68,7 @@ async def ask(request: ChatRequest) -> ChatMessage:
 
     answer_id = str(uuid4())
     timestamp = datetime.now().strftime("%I:%M %p")
+    created_at = datetime.now(timezone.utc).isoformat()
     conversation_id = str(uuid4())
     conversation_store.add(
         {
@@ -76,6 +77,7 @@ async def ask(request: ChatRequest) -> ChatMessage:
             "documentName": ", ".join(document["name"] for document in documents) if documents else "General",
             "updatedAt": timestamp,
             "group": _conversation_group(),
+            "createdAt": created_at,
         }
     )
 

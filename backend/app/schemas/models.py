@@ -37,6 +37,7 @@ class Conversation(BaseModel):
     documentName: str
     updatedAt: str
     group: Literal["Today", "Yesterday", "Previous 7 Days", "Older"]
+    createdAt: str | None = None
 
 
 class Document(BaseModel):
@@ -45,6 +46,7 @@ class Document(BaseModel):
     format: Literal["PDF", "DOCX", "TXT", "PNG", "JPG", "JPEG", "WEBP"]
     size: str
     uploadedAt: str
+    createdAt: str | None = None
     status: Literal["Uploading", "Processing", "Indexed", "Failed"]
     pages: int | None = None
     chunks: int | None = None

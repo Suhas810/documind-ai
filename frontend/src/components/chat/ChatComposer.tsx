@@ -19,6 +19,7 @@ interface ChatComposerProps {
   onSend: (text: string) => void
   existingDocuments: { id: string; name: string; format: string }[]
   onBrowseDocument: (document: { id: string; name: string; format: string }) => void
+  initialValue?: string
 }
 
 const imageTypes = ['png', 'jpg', 'jpeg', 'webp']
@@ -31,6 +32,7 @@ export function ChatComposer({
   onSend,
   existingDocuments,
   onBrowseDocument,
+  initialValue = '',
 }: ChatComposerProps) {
   const [input, setInput] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -40,6 +42,10 @@ export function ChatComposer({
   const imageInput = useRef<HTMLInputElement>(null)
   const textarea = useRef<HTMLTextAreaElement>(null)
   const sendingBlocked = loading || attachments.some(item => item.status === 'Uploading' || item.status === 'Processing')
+
+  useEffect(() => {
+    if (initialValue) setInput(initialValue)
+  }, [initialValue])
 
   useEffect(() => {
     function onPaste(event: ClipboardEvent) {
