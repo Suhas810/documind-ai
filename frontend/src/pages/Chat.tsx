@@ -10,7 +10,7 @@ import { ChatComposer, type AttachmentItem } from '../components/chat/ChatCompos
 
 const prompts = ['Summarize my document.', 'Find key insights.', 'Explain complex concepts.', 'Compare two documents.']
 
-export function Chat() {
+export function Chat({ embedded = false }: { embedded?: boolean }) {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [loading, setLoading] = useState(false)
   const [panelOpen, setPanelOpen] = useState(true)
@@ -90,7 +90,7 @@ export function Chat() {
   }
 
   return (
-    <div className="relative flex h-dvh overflow-hidden">
+    <div className={embedded ? 'relative flex min-h-0 flex-1 overflow-hidden' : 'relative flex h-dvh overflow-hidden'}>
       <section className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-[64px] shrink-0 items-center px-5 md:px-7">
           <div><h1 className="text-sm font-semibold">New conversation</h1><p className="mt-0.5 text-[10px] text-muted">{selectedExisting[0]?.name || attachments[0]?.file.name || 'Local workspace'}</p></div>

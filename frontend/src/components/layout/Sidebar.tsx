@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, MessageSquarePlus, Files, History, Settings, PanelLeftClose, PanelLeftOpen, FileText, X, User, Search } from 'lucide-react'
+import { LayoutDashboard, MessageSquarePlus, Files, History, Settings, PanelLeftClose, PanelLeftOpen, FileText, X, Search, BarChart3 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { documentService } from '../../services/documentService'
 import type { DocFile } from '../../types'
+import { UserProfile } from '../UserProfile'
 
 const nav = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/dashboard', label: 'Workspace', icon: LayoutDashboard },
+  { to: '/overview', label: 'Overview', icon: BarChart3 },
   { to: '/chat', label: 'New Chat', icon: MessageSquarePlus },
   { to: '/documents', label: 'Documents', icon: Files },
   { to: '/history', label: 'Chat History', icon: History },
@@ -66,10 +68,7 @@ export function Sidebar({ mobileOpen, onMobileClose }: { mobileOpen: boolean; on
             <div className="flex items-center gap-2 text-xs"><span className={`h-2 w-2 rounded-full ${modelStatus ? 'bg-mint' : 'bg-red-400'}`} /><span className="font-medium">Local AI running</span></div>
             <p className="mt-1 pl-4 text-[10px] text-muted">DeepSeek-R1 1.5B</p>
           </button>}
-          <div className="flex items-center gap-2 rounded-lg px-2 py-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-elevated"><User size={16} /></div>
-            {!collapsed && <div><p className="text-xs font-medium">Local Workspace</p><p className="text-[10px] text-muted">Personal</p></div>}
-          </div>
+          <UserProfile compact={collapsed} />
         </div>
         <button onClick={() => setCollapsed(!collapsed)} className="absolute -right-3 top-[84px] hidden h-6 w-6 items-center justify-center rounded-md border border-line bg-card text-muted lg:flex">
           {collapsed ? <PanelLeftOpen size={13} /> : <PanelLeftClose size={13} />}
