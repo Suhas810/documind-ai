@@ -53,8 +53,8 @@ export function Dashboard() {
             <StatusIndicator label="API backend" status={health.backend} />
             <StatusIndicator label="Ollama runtime" status={health.ollama} />
             <StatusIndicator label="DeepSeek-R1 1.5B" status={health.model} />
-            <StatusIndicator label="Embedding engine" status="not-configured" />
-            <StatusIndicator label="ChromaDB" status="not-configured" />
+            <StatusIndicator label="Embedding engine" status={health.embeddings} />
+            <StatusIndicator label="ChromaDB" status={health.chromaDb} />
           </div>
         </div>
       </section>

@@ -9,6 +9,8 @@ const initialHealth: SystemHealth = {
   backend: 'loading',
   ollama: 'loading',
   model: 'loading',
+  embeddings: 'not-configured',
+  chromaDb: 'not-configured',
   checkedAt: null,
   detail: null,
 }
@@ -19,6 +21,7 @@ export function SystemHealthProvider({ children }: { children: ReactNode }) {
   const [health, setHealth] = useState(initialHealth)
 
   const refresh = useCallback(async () => {
+    setHealth(initialHealth)
     const result = await fetchSystemHealth()
     setHealth(result)
   }, [])

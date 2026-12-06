@@ -48,7 +48,7 @@ export function Sidebar({ mobileOpen, onMobileClose }: { mobileOpen: boolean; on
         {!collapsed && <div className="px-3 pt-5">
           <label className="flex h-9 items-center gap-2 rounded-lg border border-line bg-card px-3 text-muted">
             <Search size={14} />
-            <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search conversations" className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-[#697184]" />
+            <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search recent documents" className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-[#697184]" />
           </label>
         </div>}
 

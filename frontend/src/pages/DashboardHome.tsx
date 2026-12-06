@@ -148,7 +148,6 @@ export function DashboardHome() {
   const processedCount = documents?.filter(document => document.status === 'Indexed').length
   const systemOnline = health.backend === 'connected' && health.ollama === 'connected' && health.model === 'connected'
   const firstName = user?.name.trim().split(/\s+/)[0] || 'there'
-  const greeting = getGreeting()
 
   async function removeDocument(document: DocFile) {
     setRemovingId(document.id)
@@ -193,7 +192,7 @@ export function DashboardHome() {
         <motion.section className="dashboard-hero" {...entrance(1)}>
           <div className="dashboard-hero-copy">
             <div className="welcome-badge"><span className="welcome-badge-dot" /> YOUR PRIVATE AI WORKSPACE</div>
-            <h1>{greeting}, <span>{firstName}!</span></h1>
+            <h1>Hello, <span>{firstName}!</span></h1>
             <p>Your AI-powered document assistant is ready to help.</p>
             <div className="hero-trust-note"><LockKeyhole size={13} /><span>Your files, your knowledge, your control.</span></div>
           </div>
@@ -296,7 +295,11 @@ export function DashboardHome() {
           <motion.aside className="dashboard-column dashboard-side-column" {...entrance(4)}>
             <section className="dashboard-panel activity-panel">
               <div className="section-title-row"><div><span className="panel-kicker">YOUR WORKSPACE, IN MOTION</span><h2>Recent activity</h2></div><span className="activity-range"><Clock3 size={12} /> 7 days</span></div>
-              {hasActivity ? <>
+              {documents === null || conversations === null ? <div className="activity-empty">
+                <span><LoaderCircle size={20} className="upload-spinner" /></span>
+                <b>{loadError ? 'Activity is unavailable' : 'Loading recent activity'}</b>
+                <p>{loadError ? 'Retry to load your workspace activity.' : 'Your uploads and conversations will appear here.'}</p>
+              </div> : hasActivity ? <>
                 <div className="activity-chart" role="img" aria-label="Recent activity chart based on documents uploaded and conversations started in the last seven days">
                   {activity.map(day => {
                     const total = day.documents + day.conversations
@@ -322,8 +325,8 @@ export function DashboardHome() {
                 <StatusIndicator label="API backend" status={health.backend} />
                 <StatusIndicator label="Ollama runtime" status={health.ollama} />
                 <StatusIndicator label="DeepSeek-R1 1.5B" status={health.model} />
-                <StatusIndicator label="Embedding engine" status="not-configured" />
-                <StatusIndicator label="ChromaDB" status="not-configured" />
+                <StatusIndicator label="Embedding engine" status={health.embeddings} />
+                <StatusIndicator label="ChromaDB" status={health.chromaDb} />
               </div>
               <div className="system-status-foot"><span>Health check</span><b>{health.checkedAt ? `Updated ${health.checkedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Checking services'}</b></div>
             </section>
@@ -347,7 +350,7 @@ export function DashboardHome() {
                     </div>
                   </article>
                 ))}
-              </div> : documents ? <div className="documents-empty"><span><FileText size={21} /></span><b>Your library is ready</b><p>Upload a document to start building your knowledge workspace.</p><button onClick={open}><Plus size={14} /> Add your first file</button></div> : <div className="dashboard-data-loading"><LoaderCircle size={16} className="upload-spinner" /> Loading documents…</div>}
+              </div> : documents ? <div className="documents-empty"><span><FileText size={21} /></span><b>Your library is ready</b><p>Upload a document to start building your knowledge workspace.</p><button onClick={open}><Plus size={14} /> Add your first file</button></div> : <div className="dashboard-data-loading"><LoaderCircle size={16} className="upload-spinner" />{loadError ? 'Documents are unavailable. Retry above.' : 'Loading documents…'}</div>}
             </section>
           </motion.aside>
         </section>
@@ -425,13 +428,6 @@ function buildActivity(documents: DocFile[], conversations: Conversation[]): Act
 
 function dateKey(date: Date) {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
-}
-
-function getGreeting() {
-  const hour = new Date().getHours()
-  if (hour < 12) return 'Good morning'
-  if (hour < 18) return 'Good afternoon'
-  return 'Good evening'
 }
 
 function fileIcon(file: Pick<DocFile, 'format'> | File) {

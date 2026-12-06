@@ -7,6 +7,8 @@ export interface SystemHealth {
   backend: ServiceState
   ollama: ServiceState
   model: ServiceState
+  embeddings: ServiceState
+  chromaDb: ServiceState
   checkedAt: Date | null
   detail: string | null
 }
@@ -49,5 +51,13 @@ export async function fetchSystemHealth(): Promise<SystemHealth> {
     detail = ollamaResult.reason instanceof Error ? ollamaResult.reason.message : 'Could not check Ollama status.'
   }
 
-  return { backend, ollama, model, checkedAt: new Date(), detail }
+  return {
+    backend,
+    ollama,
+    model,
+    embeddings: 'not-configured',
+    chromaDb: 'not-configured',
+    checkedAt: new Date(),
+    detail,
+  }
 }
