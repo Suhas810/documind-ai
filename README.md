@@ -1,208 +1,335 @@
-DocuMind AI – AI-Powered Document Intelligence Chatbot
+# DocuMind AI
 
-DocuMind AI is an AI-powered document intelligence chatbot that allows users to upload documents, extract information, generate summaries, and interact with their files through natural language conversations.
+DocuMind AI is a local-first document intelligence application for uploading files, indexing their content, and asking questions through a conversational interface powered by Ollama.
 
-The application combines a modern conversational interface with locally hosted Large Language Models (LLMs) to provide an interactive document analysis experience without depending on paid external AI APIs.
+**Current version:** 1.0.0
 
-Overview
+## Highlights
 
-Managing and understanding lengthy documents can be time-consuming. DocuMind AI simplifies this process by allowing users to upload documents and ask questions directly about their content.
+- Premium responsive React and TypeScript interface.
+- Local document processing and in-memory document/chat stores.
+- PDF, DOCX, TXT, PNG, JPG, JPEG, and WEBP support.
+- Context-aware chat responses with Ollama.
+- Retrieved source references in chat responses.
+- Document and conversation management.
+- Dark, light, and system appearance modes.
+- Production UI states for loading, errors, connectivity, permissions, validation, and success feedback.
+- Local demo authentication with browser-based accounts and sessions.
 
-Instead of manually searching through pages, users can interact with their documents using an AI-powered conversational interface.
+## Technology Stack
 
-Key Features
+| Component | Technology |
+|---|---|
+| Frontend | React 18, TypeScript, Vite |
+| Styling | Tailwind CSS 3 |
+| UI and animation | Framer Motion, Lucide React |
+| HTTP client | Axios |
+| Frontend routing | React Router 7 |
+| Backend | Python, FastAPI |
+| AI runtime | Ollama |
+| Default model | DeepSeek-R1 1.5B |
+| Document text extraction | PyPDF, python-docx, Pillow, Tesseract OCR |
+| Storage | Local filesystem with in-memory document and conversation stores |
 
-- Document Upload: Upload documents directly through the chat interface.
-- AI-Powered Summarization: Generate concise summaries of lengthy documents.
-- Document Question Answering: Ask questions and receive context-aware answers based on uploaded documents.
-- Text Extraction: Extract and process text from supported document formats.
-- Conversational Interface: Interact with documents through natural language.
-- Document Search: Find relevant information within uploaded documents.
-- Local AI Integration: Run AI models locally using Ollama without requiring paid AI API subscriptions.
-- Modern UI: Clean, responsive interface inspired by modern AI assistants.
+## Features
 
-Technology Stack
+### Workspace
 
-Component| Technology
-Frontend| React.js
-Programming Language| JavaScript
-Styling| CSS
-Backend| Python / Flask
-AI Model Runtime| Ollama
-Language Model| DeepSeek-R1 (1.5B)
-Document Processing| Python-based document extraction
-API Communication| REST API
-Version Control| Git & GitHub
+- Dashboard with document, conversation, processing, and system status summaries.
+- Recent document and conversation views.
+- Local AI system health monitoring.
+- Responsive desktop, tablet, and mobile navigation.
+- Dark, light, and system theme options.
 
-System Architecture
+### Documents
 
-The application follows a frontend-backend architecture integrated with a locally hosted AI model.
+- Drag-and-drop document uploads.
+- Multi-file upload support.
+- 25 MB per-file upload limit.
+- PDF, DOCX, TXT, PNG, JPG, JPEG, and WEBP validation.
+- Upload progress feedback.
+- Grid and list views.
+- Search and filtering by file type.
+- Sorting by name, date, or size.
+- Document deletion.
+- Indexed, processing, upload, and failed status indicators.
 
-1. Frontend: Provides the user interface for document uploads and conversations.
-2. Backend: Handles API requests, document processing, and communication with the AI model.
-3. Document Processing: Extracts text and prepares document content for analysis.
-4. AI Integration: Sends relevant document context to the locally hosted language model.
-5. Response Generation: Generates answers and summaries based on the provided document content.
-6. User Interface: Displays AI-generated responses in the conversation.
+### Chat
 
-Project Structure
+- Natural-language document questions.
+- Single-document and multi-document context selection.
+- Uploaded and existing-document attachments.
+- Chat response source references.
+- Typing indicators and slow-response feedback.
+- Copy, regenerate, and feedback controls.
+- Graceful AI, backend, and timeout error handling.
 
+### Application States
+
+The 1.0.0 interface includes reusable states for:
+
+- Empty workspaces and search results.
+- Skeleton and operation loading states.
+- Upload and processing progress.
+- Backend, upload, processing, and AI errors.
+- Browser offline/online transitions.
+- Slow or timed-out requests.
+- 401 session expiration and 403 permission errors.
+- Inline login and registration validation.
+- Success toasts for completed actions.
+- React error boundaries and reduced-motion support.
+
+## Project Structure
+
+```text
 DocuMind-AI/
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   │   └── routes/
+│   │   │       ├── chat.py
+│   │   │       ├── documents.py
+│   │   │       └── health.py
+│   │   ├── core/
+│   │   │   └── config.py
+│   │   ├── models/
+│   │   │   └── store.py
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   │   └── ollama_service.py
+│   │   └── main.py
+│   ├── storage/
+│   │   ├── chroma_db/
+│   │   └── uploads/
+│   ├── tests/
+│   ├── .env.example
+│   └── requirements.txt
 │
 ├── frontend/
 │   ├── public/
 │   ├── src/
 │   │   ├── components/
-│   │   ├── assets/
+│   │   │   ├── chat/
+│   │   │   ├── common/
+│   │   │   ├── documents/
+│   │   │   └── layout/
+│   │   ├── context/
+│   │   ├── hooks/
 │   │   ├── pages/
-│   │   ├── styles/
-│   │   └── App.jsx
-│   └── package.json
+│   │   ├── services/
+│   │   ├── types/
+│   │   ├── App.tsx
+│   │   ├── index.css
+│   │   └── main.tsx
+│   ├── package.json
+│   └── vite.config.ts
 │
-├── backend/
-│   ├── app.py
-│   ├── routes/
-│   ├── services/
-│   ├── utils/
-│   └── requirements.txt
-│
-├── README.md
-└── .gitignore
+└── README.md
+```
 
-Note: Adjust the structure above to match the actual folders and files in your repository.
+## Prerequisites
 
-Getting Started
+- Windows, macOS, or Linux.
+- Python 3.11 or newer.
+- Node.js 18 or newer.
+- npm.
+- Ollama.
+- Tesseract OCR for image text extraction on Windows and optional platform-specific OCR setup elsewhere.
 
-Prerequisites
+## Installation
 
-Install the following before running the application:
+### 1. Clone the repository
 
-- Python 3.10+
-- Node.js and npm
-- Git
-- Ollama
-
-1. Clone the Repository
-
+```powershell
 git clone https://github.com/Suhas810/documind-ai.git
 cd documind-ai
+```
 
-2. Set Up the AI Model
+### 2. Install Ollama and the model
 
-Download and install Ollama from:
+Install Ollama from [https://ollama.com/](https://ollama.com/), then run:
 
-https://ollama.com/
-
-Pull the DeepSeek-R1 1.5B model:
-
+```powershell
 ollama pull deepseek-r1:1.5b
-
-Start Ollama:
-
 ollama serve
+```
 
-3. Set Up the Backend
+Ollama runs at `http://localhost:11434` by default.
 
-Navigate to the backend directory:
+### 3. Configure the backend
 
+```powershell
 cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
 
-Create a virtual environment:
+Available backend settings:
 
-python -m venv venv
+```env
+APP_NAME="DocuMind AI"
+APP_VERSION=1.0.0
+CORS_ORIGINS=["http://localhost:5173","http://127.0.0.1:5173"]
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODEL=deepseek-r1:1.5b
+OLLAMA_TIMEOUT_SECONDS=120
+```
 
-Activate it on Windows:
+Start the API:
 
-venv\Scripts\activate
+```powershell
+python -m uvicorn app.main:app --reload
+```
 
-Install dependencies:
+The backend is available at `http://localhost:8000`.
 
-pip install -r requirements.txt
+Interactive API documentation is available at:
 
-Start the backend server using the project's configured entry point.
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
 
-For example:
+### 4. Configure and start the frontend
 
-python app.py
+From a second terminal:
 
-4. Set Up the Frontend
-
-Open another terminal:
-
+```powershell
 cd frontend
-
-Install dependencies:
-
 npm install
-
-Start the development server:
-
 npm run dev
+```
 
-Open the local URL displayed in the terminal to access DocuMind AI.
+Open `http://localhost:5173`.
 
-Application Workflow
+The frontend uses `http://localhost:8000` by default. Override it with a Vite environment variable:
 
-        User
-          |
-          v
-    Document Upload
-          |
-          v
-   Backend Processing
-          |
-          v
-    Text Extraction
-          |
-          v
-   Document Context
-          |
-          v
-     Ollama Runtime
-          |
-          v
-   DeepSeek-R1 Model
-          |
-          v
-   AI Response Generation
-          |
-          v
-    Chat Interface
+```env
+VITE_API_BASE_URL=http://localhost:8000
+VITE_MOCK_MODE=false
+```
 
-Use Cases
+Set `VITE_MOCK_MODE=true` or omit it to use the existing frontend mock data. Set it to `false` to use the FastAPI backend.
 
-- Students analyzing academic notes and study materials.
-- Researchers reviewing research papers.
-- Professionals extracting information from business documents.
-- Users summarizing lengthy reports and PDF files.
-- Anyone who wants to interact with documents using AI.
+## Running a Production Build
 
-Future Enhancements
+```powershell
+cd frontend
+npm run build
+npm run preview
+```
 
-- Support for additional document formats.
-- Multi-document conversational analysis.
-- Improved retrieval-augmented generation (RAG).
-- Chat history and document management.
-- Enhanced response accuracy and context handling.
-- Support for additional locally hosted language models.
-- Improved document search and retrieval.
+The production build is written to `frontend/dist`.
 
-Privacy and Local AI
+## API Endpoints
 
-DocuMind AI is designed to support local AI processing through Ollama. This allows users to run supported language models on their own machines rather than relying on paid external AI APIs.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Check backend health |
+| GET | `/api/health/ollama` | Check Ollama and model availability |
+| GET | `/api/documents` | List uploaded documents |
+| POST | `/api/documents/upload` | Upload and process documents |
+| DELETE | `/api/documents/{document_id}` | Delete a document |
+| POST | `/api/chat/ask` | Generate an Ollama answer |
+| GET | `/api/chat/history` | List chat conversations |
+| DELETE | `/api/chat/history/{conversation_id}` | Delete a conversation |
 
-Actual document privacy depends on the application's implementation and configuration.
+## Application Workflow
 
-Contributing
+```text
+User
+  |
+  v
+Upload or select documents
+  |
+  v
+FastAPI receives and processes files
+  |
+  v
+Text and OCR extraction
+  |
+  v
+Document chunks stored locally
+  |
+  v
+Relevant context selected for the question
+  |
+  v
+Ollama and DeepSeek-R1 generate an answer
+  |
+  v
+React chat interface displays the answer and sources
+```
 
-Contributions, suggestions, and improvements are welcome.
+## Authentication
+
+Version 1.0.0 uses a browser-local demo authentication system:
+
+- Accounts are stored in `localStorage`.
+- Passwords are hashed with Web Crypto SHA-256 and a random salt.
+- The active session is stored locally.
+- Protected application routes require a valid demo session.
+- Clearing browser site data removes locally stored accounts and sessions.
+
+This demo authentication is intended for local application use and is not a replacement for server-side authentication or authorization in a deployed multi-user environment.
+
+## Privacy and Local Processing
+
+Document processing and Ollama chat generation run locally when the backend is configured with the local Ollama runtime. Browser account data and application records remain local to the development environment.
+
+For production deployment, add:
+
+- Server-side authentication and authorization.
+- Persistent database storage.
+- Encrypted secrets and environment management.
+- File scanning and malware checks.
+- Production HTTPS and CORS configuration.
+- Persistent vector storage and retrieval.
+- Request auditing and centralized error logging.
+- Backup, retention, and deletion policies.
+
+## Troubleshooting
+
+### Ollama is unavailable
+
+Verify that Ollama is running:
+
+```powershell
+ollama serve
+```
+
+Verify that the model exists:
+
+```powershell
+ollama list
+ollama pull deepseek-r1:1.5b
+```
+
+### Backend cannot start
+
+Confirm the virtual environment is active, dependencies are installed, and port `8000` is available.
+
+### Frontend cannot reach the backend
+
+Confirm the FastAPI server is running at `http://localhost:8000`, `VITE_API_BASE_URL` is correct, and `VITE_MOCK_MODE=false` is set for live API mode.
+
+### Image uploads do not extract text
+
+Install Tesseract OCR and ensure it is available to the backend process. On Windows, the backend automatically checks:
+
+```text
+C:/Program Files/Tesseract-OCR/tesseract.exe
+```
+
+## Contributing
 
 1. Fork the repository.
 2. Create a feature branch.
-3. Commit your changes.
-4. Push the branch.
-5. Submit a Pull Request.
+3. Make focused changes.
+4. Run the frontend build and relevant tests.
+5. Submit a Pull Request with setup and verification details.
 
----
+## License
 
-DocuMind AI – Making Document Interaction Smarter with Local AI.
+License terms should be added before public redistribution.
