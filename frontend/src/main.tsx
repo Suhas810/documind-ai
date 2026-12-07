@@ -2,5 +2,13 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
 import './index.css'
+import { ToastProvider } from './components/common/ToastProvider'
+import { ErrorBoundary } from './components/common/ErrorBoundary'
 
-ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>)
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <ErrorBoundary>
+      <ToastProvider><App /></ToastProvider>
+    </ErrorBoundary>
+  </React.StrictMode>,
+)

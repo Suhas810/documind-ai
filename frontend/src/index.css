@@ -42,6 +42,50 @@ button { cursor: pointer; }
 .typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes pulse { 0%, 100% { opacity: .35; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
 
+/* Production UI states */
+.offline-banner { position: sticky; top: 0; z-index: 60; display: flex; min-height: 42px; align-items: center; justify-content: center; gap: 9px; padding: 8px 18px; border-bottom: 1px solid rgba(251,191,36,.24); color: #f6d58c; background: rgba(82,63,20,.96); font-size: 12px; }
+.offline-banner span { line-height: 1.4; }
+.empty-state { display: flex; min-height: 260px; flex-direction: column; align-items: center; justify-content: center; padding: 32px 20px; text-align: center; animation: uiFade .35s ease both; }
+.empty-state-icon { display: grid; width: 48px; height: 48px; place-items: center; margin-bottom: 14px; border: 1px solid #252b38; border-radius: 15px; color: #b0a2ff; background: #171a24; }
+.empty-state h2 { margin: 0; color: #f4f5f7; font-size: 17px; font-weight: 600; }
+.empty-state p { max-width: 430px; margin: 8px 0 18px; color: #9299aa; font-size: 12px; line-height: 1.7; }
+.loading-state { display: flex; min-height: 180px; align-items: center; justify-content: center; gap: 10px; color: #9299aa; font-size: 12px; }
+.loading-state-compact { min-height: 60px; }
+.loading-spinner { width: 18px; height: 18px; border: 2px solid #2b3140; border-top-color: #a593ff; border-radius: 50%; animation: spin .75s linear infinite; }
+.loading-spinner-small { width: 14px; height: 14px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.skeleton-list { display: grid; gap: 8px; }
+.skeleton-row { display: flex; align-items: center; gap: 12px; padding: 10px; }
+.skeleton { border-radius: 6px; background: linear-gradient(90deg, #171a24 25%, #252a37 50%, #171a24 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+.skeleton-icon { width: 38px; height: 38px; border-radius: 10px; }
+.skeleton-lines { flex: 1; }
+.skeleton-line { width: 55%; height: 10px; margin-bottom: 7px; }
+.skeleton-line-short { width: 32%; height: 8px; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.error-state { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 14px; border: 1px solid rgba(248,113,113,.22); border-radius: 12px; color: #ffd0d0; background: rgba(248,113,113,.055); }
+.error-state-icon { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border-radius: 10px; color: #ff9a9a; background: rgba(248,113,113,.09); }
+.error-state h3 { margin: 0; font-size: 13px; }
+.error-state p { margin: 3px 0 0; color: #a9aebd; font-size: 11px; line-height: 1.5; }
+.slow-network { display: flex; align-items: center; gap: 8px; margin: 10px 0; color: #c1b59f; font-size: 11px; }
+.toast-region { position: fixed; right: 18px; bottom: 18px; z-index: 110; display: grid; width: min(360px, calc(100vw - 36px)); gap: 8px; }
+.toast { display: flex; align-items: flex-start; gap: 10px; padding: 13px; border: 1px solid #303746; border-radius: 12px; color: #edf0f5; background: rgba(20,23,33,.98); box-shadow: 0 18px 50px rgba(0,0,0,.32); }
+.toast > div { min-width: 0; flex: 1; }
+.toast b { display: block; font-size: 12px; }
+.toast p { margin: 3px 0 0; color: #a4aabd; font-size: 10px; line-height: 1.45; }
+.toast button { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 6px; color: #9aa0af; background: transparent; }
+.toast button:hover { background: #252a37; color: white; }
+.toast-success > svg { color: #63d8b8; }.toast-error > svg { color: #ff858f; }.toast-info > svg { color: #a593ff; }
+.session-expired-dialog { width: min(100%, 390px); padding: 26px; border: 1px solid #303746; border-radius: 16px; text-align: center; background: #151823; box-shadow: 0 24px 70px rgba(0,0,0,.5); }
+.session-expired-icon { display: grid; width: 42px; height: 42px; place-items: center; margin: 0 auto 12px; border-radius: 12px; color: #b0a2ff; background: #242035; }
+.session-expired-dialog h2 { margin: 0; font-size: 17px; }.session-expired-dialog p { margin: 8px 0 18px; color: #9299aa; font-size: 12px; }
+.form-field { display: flex; flex-direction: column; }
+.form-field-error { display: flex; align-items: center; gap: 5px; margin: 6px 0 0; color: #ffaaaa; font-size: 10px; }
+.auth-input-error { border-color: rgba(248,113,113,.65) !important; }
+@keyframes uiFade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
 :root {
   --landing-bg: #080a12;
   --landing-panel: rgba(18, 22, 36, .72);

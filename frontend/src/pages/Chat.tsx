@@ -8,6 +8,9 @@ import type { ChatMessage, DocFile } from '../types'
 import { chatService } from '../services/chatService'
 import { documentService } from '../services/documentService'
 import { ChatComposer, type AttachmentItem } from '../components/chat/ChatComposer'
+import { EmptyState, ErrorState, SlowNetworkIndicator } from '../components/common/UIStates'
+import { getApiErrorMessage } from '../services/api'
+import { useToast } from '../hooks/useToast'
 
 const prompts = ['Summarize my document.', 'Find key insights.', 'Explain complex concepts.', 'Compare two documents.']
 
@@ -22,6 +25,10 @@ export function Chat({ embedded = false }: { embedded?: boolean }) {
   const [documents, setDocuments] = useState<DocFile[]>([])
   const [selectedExisting, setSelectedExisting] = useState<DocFile[]>([])
   const scrollRef = useRef<HTMLDivElement>(null)
+  const [chatError, setChatError] = useState('')
+  const [slowResponse, setSlowResponse] = useState(false)
+  const slowTimer = useRef<number | null>(null)
+  const { toast } = useToast()
 
   useEffect(() => {
     documentService.list().then(setDocuments).catch(() => setDocuments([]))
@@ -91,6 +98,9 @@ export function Chat({ embedded = false }: { embedded?: boolean }) {
     if (!question || loading) return
     setMessages(current => [...current, { id: `user-${Date.now()}`, role: 'user', content: question, timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }])
     setLoading(true)
+    setChatError('')
+    setSlowResponse(false)
+    slowTimer.current = window.setTimeout(() => setSlowResponse(true), 7000)
     try {
       const documentIds = [
         ...attachments.filter(item => item.status === 'Indexed' && item.documentId).map(item => item.documentId!),
@@ -98,9 +108,12 @@ export function Chat({ embedded = false }: { embedded?: boolean }) {
       ]
       const answer = await chatService.ask(question, documentIds[0], documentIds)
       setMessages(current => [...current, answer])
-    } catch {
-      setMessages(current => [...current, { id: `error-${Date.now()}`, role: 'assistant', content: 'I could not reach the local backend or Ollama. Please verify FastAPI and Ollama are running.', timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }])
+    } catch (error) {
+      setChatError(getApiErrorMessage(error, 'I could not reach the local backend or Ollama. Please verify FastAPI and Ollama are running.'))
+      setMessages(current => [...current, { id: `error-${Date.now()}`, role: 'assistant', content: 'I could not generate a response. Use Retry to try again; your question is preserved.', timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }])
     } finally {
+      if (slowTimer.current) window.clearTimeout(slowTimer.current)
+      setSlowResponse(false)
       setLoading(false)
     }
   }
@@ -122,7 +135,10 @@ export function Chat({ embedded = false }: { embedded?: boolean }) {
               <div className="mt-8 grid w-full gap-2 sm:grid-cols-2">{prompts.map(prompt => <button key={prompt} onClick={() => send(prompt)} className="rounded-xl border border-line bg-card px-4 py-3.5 text-left text-sm text-[#C9CDD6] transition hover:border-[#3A4254] hover:bg-elevated">{prompt}</button>)}</div>
             </div>
           ) : (
-            <div className="mx-auto max-w-3xl space-y-7 px-5 py-7">{messages.map(message => <Message key={message.id} message={message} />)}{loading && <div className="flex items-center gap-2 text-xs text-muted"><div className="typing"><i /><i /><i /></div> Thinking locally</div>}</div>
+            <div className="mx-auto max-w-3xl space-y-7 px-5 py-7">{messages.map(message => <Message key={message.id} message={message} />)}{loading && <div className="flex items-center gap-2 text-xs text-muted"><div className="typing"><i /><i /><i /></div> Thinking locally</div>}{slowResponse && <SlowNetworkIndicator message="Still generating locally. This may take longer than usual." />}{chatError && <ErrorState title="AI response unavailable" description={chatError} onRetry={() => {
+              const lastQuestion = [...messages].reverse().find(message => message.role === 'user')
+              if (lastQuestion) void send(lastQuestion.content)
+            }} />}</div>
           )}
         </div>
         <ChatComposer

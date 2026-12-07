@@ -13,10 +13,15 @@ import { Chat } from './pages/Chat'
 import { Documents } from './pages/Documents'
 import { History } from './pages/History'
 import { Settings } from './pages/Settings'
+import { useNetworkStatus } from './hooks/useNetworkStatus'
+import { OfflineBanner } from './components/common/UIStates'
 
 export default function App() {
+  const online = useNetworkStatus()
   return (
-    <BrowserRouter>
+    <>
+      {!online && <OfflineBanner />}
+      <BrowserRouter>
       <AuthProvider>
         <SystemHealthProvider>
           <AppProvider>
@@ -37,6 +42,7 @@ export default function App() {
           </AppProvider>
         </SystemHealthProvider>
       </AuthProvider>
-    </BrowserRouter>
+      </BrowserRouter>
+    </>
   )
 }
