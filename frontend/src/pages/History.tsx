@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, MessageSquare, Trash2, ArrowRight } from 'lucide-react'
+import { Search, MessageSquare, Trash2, ArrowRight } from '../icons'
 import type { Conversation } from '../types'
 import { chatService } from '../services/chatService'
 import { getApiErrorMessage } from '../services/api'

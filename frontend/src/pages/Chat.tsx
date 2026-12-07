@@ -3,7 +3,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { motion } from 'framer-motion'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Bot, FileText, PanelRightClose, PanelRightOpen, Copy, RefreshCw, ThumbsUp, ThumbsDown, ChevronDown, Trash2 } from 'lucide-react'
+import { Bot, FileText, PanelRightClose, PanelRightOpen, Copy, RefreshCw, ThumbsUp, ThumbsDown, ChevronDown, Trash2 } from '../icons'
 import type { ChatMessage, DocFile } from '../types'
 import { chatService } from '../services/chatService'
 import { documentService } from '../services/documentService'
@@ -130,7 +130,7 @@ export function Chat({ embedded = false }: { embedded?: boolean }) {
           {messages.length === 0 ? (
             <div className="mx-auto flex min-h-full max-w-2xl flex-col items-center justify-center px-5 pb-24 text-center">
               <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-card text-muted"><Bot size={23} /></div>
-              <h2 className="text-[28px] font-medium tracking-tight">What can I help you understand?</h2>
+              <h2 className="text-3xl font-semibold tracking-tight">What can I help you understand?</h2>
               <p className="mt-3 max-w-lg text-sm leading-6 text-muted">Upload documents, ask questions, and explore your knowledge with local AI.</p>
               <div className="mt-8 grid w-full gap-2 sm:grid-cols-2">{prompts.map(prompt => <button key={prompt} onClick={() => send(prompt)} className="rounded-xl border border-line bg-card px-4 py-3.5 text-left text-sm text-[#C9CDD6] transition hover:border-[#3A4254] hover:bg-elevated">{prompt}</button>)}</div>
             </div>

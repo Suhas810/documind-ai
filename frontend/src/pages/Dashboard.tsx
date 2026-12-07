@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { Upload, MessageSquarePlus, Files, MessagesSquare, CheckCircle2, HardDrive, MoreHorizontal, ArrowRight } from 'lucide-react'
+import { Upload, MessageSquarePlus, Files, MessagesSquare, CheckCircle2, HardDrive, MoreHorizontal, ArrowRight } from '../icons'
 import { StatusIndicator } from '../components/common/StatusIndicator'
 import { useSystemHealth } from '../context/SystemHealthContext'
 import { documentService } from '../services/documentService'

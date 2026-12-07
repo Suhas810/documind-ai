@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Menu } from 'lucide-react'
+import { List as Menu } from '../../icons'
 import { Outlet } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 import { useApp } from '../../context/AppContext'

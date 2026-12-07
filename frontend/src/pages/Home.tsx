@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowDown, ArrowRight, BrainCircuit, FileText, LockKeyhole, Menu, MessageSquareText,
   SearchCheck, Sparkles, Upload, X,
-} from 'lucide-react'
+} from '../icons'
 import { useAuth } from '../context/AuthContext'
 
 const features = [

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
-import { Upload, Search, Grid2X2, List, FileText, MoreHorizontal, Trash2, MessageSquare, WandSparkles, X, CheckCircle2 } from 'lucide-react'
+import { Upload, Search, Grid2X2, List, FileText, MoreHorizontal, Trash2, MessageSquare, WandSparkles, X, CheckCircle2 } from '../icons'
 import { AnimatePresence, motion } from 'framer-motion'
 import type { DocFile } from '../types'
 import { documentService } from '../services/documentService'

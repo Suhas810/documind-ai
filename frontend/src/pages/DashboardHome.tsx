@@ -6,7 +6,7 @@ import {
   Clock3, FileImage, FileText, Files, HelpCircle, History, LoaderCircle, LockKeyhole,
   MessageSquareText, Moon, Plus, SearchCheck, Settings2, ShieldCheck, Sparkles, Sun,
   Trash2, UploadCloud, WandSparkles, X,
-} from 'lucide-react'
+} from '../icons'
 import { Link, useNavigate } from 'react-router-dom'
 import { StatusIndicator } from '../components/common/StatusIndicator'
 import { UserProfile } from '../components/UserProfile'

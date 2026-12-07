@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, FileQuestion, FolderOpen, LockKeyhole, RefreshCw, SearchX, WifiOff, X } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, FileQuestion, FolderOpen, LockKeyhole, RefreshCw, SearchX, WifiOff, X } from '../../icons'
 import type { ReactNode } from 'react'
 
 export function EmptyState({

@@ -1,4 +1,4 @@
-import { Monitor, Moon, Sun, Cpu, Database, SlidersHorizontal } from 'lucide-react'
+import { Monitor, Moon, Sun, Cpu, Database, SlidersHorizontal } from '../icons'
 import type { ReactNode } from 'react'
 import { useApp } from '../context/AppContext'
 import { StatusIndicator } from '../components/common/StatusIndicator'

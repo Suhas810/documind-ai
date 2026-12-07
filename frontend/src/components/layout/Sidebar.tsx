@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, MessageSquarePlus, Files, History, Settings, PanelLeftClose, PanelLeftOpen, FileText, X, Search } from 'lucide-react'
+import { LayoutDashboard, MessageSquarePlus, Files, History, Settings, PanelLeftClose, PanelLeftOpen, FileText, X, Search } from '../../icons'
 import { useApp } from '../../context/AppContext'
 import { documentService } from '../../services/documentService'
 import type { DocFile } from '../../types'

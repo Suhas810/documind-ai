@@ -5,14 +5,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: '#0B0D12',
-        sidebar: '#10131B',
-        card: '#151923',
-        elevated: '#1B2030',
-        accent: '#8B7CFF',
-        mint: '#5CE1C6',
-        line: '#252B38',
-        muted: '#9299AA',
+        canvas: '#000000',
+        sidebar: '#181818',
+        card: '#181818',
+        elevated: '#272727',
+        accent: '#F5F5F5',
+        mint: '#A3A3A3',
+        line: '#313131',
+        muted: '#9B9B9B',
       },
     },
   },

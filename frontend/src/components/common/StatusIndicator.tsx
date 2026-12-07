@@ -1,4 +1,4 @@
-import { CheckCircle2, CircleHelp, CircleX, LoaderCircle } from 'lucide-react'
+import { CheckCircle2, CircleHelp, CircleX, LoaderCircle } from '../../icons'
 import type { ServiceState } from '../../services/healthService'
 
 export function StatusIndicator({ label, status, demo = false }: { label: string; status: boolean | ServiceState; demo?: boolean }) {

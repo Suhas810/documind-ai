@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LogOut, UserRound } from 'lucide-react'
+import { LogOut, UserRound } from '../icons'
 import { useAuth } from '../context/AuthContext'
 
 export function UserProfile({ compact = false }: { compact?: boolean }) {

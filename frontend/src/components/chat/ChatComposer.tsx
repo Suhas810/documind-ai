@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent } from 'react'
-import { ChevronDown, FileText, Image as ImageIcon, Plus, Send, Upload, X, FolderOpen } from 'lucide-react'
+import { ChevronDown, FileText, Image as ImageIcon, Plus, Send, Upload, X, FolderOpen } from '../../icons'
 
 export interface AttachmentItem {
   id: string

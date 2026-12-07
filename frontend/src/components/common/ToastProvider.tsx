@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Info, X } from '../../icons'
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { ToastContext, type ToastKind, type ToastOptions } from '../../hooks/useToast'
 
