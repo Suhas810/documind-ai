@@ -1,15 +1,12 @@
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Upload, MessageSquarePlus, Files, MessagesSquare, CheckCircle2, HardDrive, MoreHorizontal, ArrowRight } from '../icons'
-import { StatusIndicator } from '../components/common/StatusIndicator'
-import { useSystemHealth } from '../context/SystemHealthContext'
 import { documentService } from '../services/documentService'
 import { chatService } from '../services/chatService'
 import type { Conversation, DocFile } from '../types'
 
 export function Dashboard() {
   const navigate = useNavigate()
-  const health = useSystemHealth()
   const [documents, setDocuments] = useState<DocFile[]>([])
   const [conversations, setConversations] = useState<Conversation[]>([])
 
@@ -21,8 +18,8 @@ export function Dashboard() {
   const stats = [
     { label: 'Total Documents', value: String(documents.length), icon: Files, change: 'Local workspace' },
     { label: 'Conversations', value: String(conversations.length), icon: MessagesSquare, change: 'Saved locally' },
-    { label: 'Processed', value: String(documents.filter(document => document.status === 'Indexed').length), icon: CheckCircle2, change: 'Ready for RAG' },
-    { label: 'Storage Used', value: 'Local', icon: HardDrive, change: 'Private' },
+    { label: 'Processed', value: String(documents.filter(document => document.status === 'Indexed').length), icon: CheckCircle2, change: 'Ready to chat' },
+    { label: 'Storage Used', value: 'Local', icon: HardDrive, change: 'Private workspace' },
   ]
   return (
     <div className="mx-auto max-w-[1480px] px-6 py-8 md:px-9">
@@ -38,7 +35,7 @@ export function Dashboard() {
         {stats.map(({ label, value, icon: Icon, change }) => <div key={label} className="card p-5"><div className="flex items-start justify-between"><div className="flex h-9 w-9 items-center justify-center rounded-lg bg-elevated text-accent"><Icon size={18} /></div><MoreHorizontal size={16} className="text-muted" /></div><p className="mt-5 text-2xl font-semibold">{value}</p><div className="mt-1 flex justify-between text-xs"><span className="text-muted">{label}</span><span className="text-mint">{change}</span></div></div>)}
       </section>
 
-      <section className="mt-6 grid gap-6 xl:grid-cols-[1.5fr_.75fr]">
+      <section className="mt-6">
         <div className="card overflow-hidden">
           <div className="flex items-center justify-between border-b border-line px-5 py-4"><h2 className="text-sm font-semibold">Recent documents</h2><button onClick={() => navigate('/documents')} className="text-xs text-accent">View all</button></div>
           <div className="divide-y divide-line">
@@ -47,16 +44,6 @@ export function Dashboard() {
           </div>
         </div>
 
-        <div className="card">
-          <div className="border-b border-line px-5 py-4"><h2 className="text-sm font-semibold">Local AI status</h2></div>
-          <div className="px-5 py-3">
-            <StatusIndicator label="API backend" status={health.backend} />
-            <StatusIndicator label="Ollama runtime" status={health.ollama} />
-            <StatusIndicator label="DeepSeek-R1 1.5B" status={health.model} />
-            <StatusIndicator label="Embedding engine" status={health.embeddings} />
-            <StatusIndicator label="ChromaDB" status={health.chromaDb} />
-          </div>
-        </div>
       </section>
 
       <section className="card mt-6 overflow-hidden">

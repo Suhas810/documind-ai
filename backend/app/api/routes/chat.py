@@ -99,3 +99,8 @@ async def history() -> list[dict]:
 async def delete_conversation(conversation_id: str) -> None:
     if not conversation_store.remove(conversation_id):
         raise HTTPException(status_code=404, detail="Conversation not found.")
+
+
+@router.delete("/history", status_code=204)
+async def clear_conversations() -> None:
+    conversation_store.clear()

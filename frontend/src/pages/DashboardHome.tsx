@@ -8,11 +8,9 @@ import {
   Trash2, UploadCloud, WandSparkles, X,
 } from '../icons'
 import { Link, useNavigate } from 'react-router-dom'
-import { StatusIndicator } from '../components/common/StatusIndicator'
 import { UserProfile } from '../components/UserProfile'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
-import { useSystemHealth } from '../context/SystemHealthContext'
 import { chatService } from '../services/chatService'
 import { documentService } from '../services/documentService'
 import type { Conversation, DocFile } from '../types'
@@ -59,7 +57,6 @@ export function DashboardHome() {
   const reduceMotion = useReducedMotion()
   const { user } = useAuth()
   const { theme, setTheme } = useApp()
-  const health = useSystemHealth()
   const [documents, setDocuments] = useState<DocFile[] | null>(null)
   const [conversations, setConversations] = useState<Conversation[] | null>(null)
   const [loadError, setLoadError] = useState('')
@@ -146,10 +143,10 @@ export function DashboardHome() {
   const hasActivity = activity.some(day => day.documents + day.conversations > 0)
   const maxActivity = Math.max(1, ...activity.map(day => day.documents + day.conversations))
   const processedCount = documents?.filter(document => document.status === 'Indexed').length
-  const systemOnline = health.backend === 'connected' && health.ollama === 'connected' && health.model === 'connected'
   const firstName = user?.name.trim().split(/\s+/)[0] || 'there'
 
   async function removeDocument(document: DocFile) {
+    if (localStorage.getItem('documind.confirmDocumentUpload') !== 'false' && !window.confirm(`Remove ${document.name} from your workspace?`)) return
     setRemovingId(document.id)
     try {
       await documentService.remove(document.id)
@@ -229,13 +226,8 @@ export function DashboardHome() {
 
         <motion.section className="workspace-stat-grid" {...entrance(2)} aria-label="Workspace analytics">
           <StatCard icon={Files} label="Documents" value={documents?.length} note="In your workspace" tone="violet" />
-          <StatCard icon={MessageSquareText} label="Conversations" value={conversations?.length} note="On this backend" tone="blue" />
+          <StatCard icon={MessageSquareText} label="Conversations" value={conversations?.length} note="Saved conversations" tone="blue" />
           <StatCard icon={CheckCircle2} label="Processed files" value={processedCount} note="Ready to chat with" tone="mint" />
-          <div className="stat-card system-stat-card">
-            <div className="stat-card-heading"><span className="stat-icon stat-icon-green"><ShieldCheck size={17} /></span><span className="stat-card-label">Local AI system</span></div>
-            <p className="stat-card-value system-stat-value"><span className={`system-pulse ${systemOnline ? 'is-online' : health.backend === 'loading' || health.ollama === 'loading' ? 'is-loading' : 'is-offline'}`} />{health.backend === 'loading' ? 'Checking…' : systemOnline ? 'Online' : 'Needs attention'}</p>
-            <span className="stat-card-note">{health.backend === 'connected' ? 'Backend connected' : 'Backend unavailable'}</span>
-          </div>
         </motion.section>
 
         <section className="dashboard-main-grid">
@@ -318,19 +310,6 @@ export function DashboardHome() {
               </> : <div className="activity-empty"><span><BarChart3 size={20} /></span><b>No activity in the last 7 days</b><p>Your uploads and conversations will appear here.</p></div>}
             </section>
 
-            <section className="dashboard-panel system-panel">
-              <div className="section-title-row"><div><span className="panel-kicker">RUNNING ON YOUR MACHINE</span><h2>Local AI status</h2></div><button className="status-refresh" onClick={() => void health.refresh()} title="Refresh system status" aria-label="Refresh system status"><Settings2 size={15} /></button></div>
-              {health.detail && health.ollama === 'unavailable' && <p className="system-status-detail">{health.detail}</p>}
-              <div className="system-status-list">
-                <StatusIndicator label="API backend" status={health.backend} />
-                <StatusIndicator label="Ollama runtime" status={health.ollama} />
-                <StatusIndicator label="DeepSeek-R1 1.5B" status={health.model} />
-                <StatusIndicator label="Embedding engine" status={health.embeddings} />
-                <StatusIndicator label="ChromaDB" status={health.chromaDb} />
-              </div>
-              <div className="system-status-foot"><span>Health check</span><b>{health.checkedAt ? `Updated ${health.checkedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Checking services'}</b></div>
-            </section>
-
             <section className="dashboard-panel recent-documents-panel">
               <div className="section-title-row"><div><span className="panel-kicker">YOUR KNOWLEDGE LIBRARY</span><h2>Recent documents</h2></div><Link to="/documents" className="text-link">View all <ArrowRight size={13} /></Link></div>
               {documents && documents.length > 0 ? <div className="recent-document-list">
@@ -365,7 +344,7 @@ export function DashboardHome() {
             <span className="help-modal-icon"><HelpCircle size={20} /></span><span className="panel-kicker">A QUICK START</span>
             <h2 id="help-title">Your documents, in conversation.</h2>
             <p>Upload a PDF, DOCX, TXT, or image. When indexing is complete, start a chat and select your file to ask questions grounded in its contents.</p>
-            <div className="help-steps"><span><i>01</i><b>Upload a file</b><small>Up to 25 MB per file</small></span><span><i>02</i><b>Choose AI Chat</b><small>Attach or select a document</small></span><span><i>03</i><b>Ask away</b><small>Explore with local DeepSeek</small></span></div>
+            <div className="help-steps"><span><i>01</i><b>Upload a file</b><small>Up to 25 MB per file</small></span><span><i>02</i><b>Choose AI Chat</b><small>Attach or select a document</small></span><span><i>03</i><b>Ask away</b><small>Explore your document and get clear answers</small></span></div>
             <div className="help-modal-actions"><button className="dashboard-button-secondary" onClick={() => setHelpOpen(false)}>Got it</button><button className="dashboard-button-primary" onClick={() => { setHelpOpen(false); navigate('/chat') }}>Start a chat <ArrowRight size={15} /></button></div>
           </motion.section>
         </motion.div>}

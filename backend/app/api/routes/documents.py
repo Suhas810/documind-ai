@@ -154,3 +154,17 @@ async def delete_document(document_id: str) -> None:
         except OSError:
             pass
     document_store.remove(document_id)
+
+
+@router.delete("", status_code=204)
+async def clear_documents() -> None:
+    documents = document_store.list()
+    for document in documents:
+        stored = document_store.get(document["id"])
+        path = stored.get("_path") if stored else None
+        if path:
+            try:
+                Path(path).unlink(missing_ok=True)
+            except OSError:
+                pass
+    document_store.clear()
