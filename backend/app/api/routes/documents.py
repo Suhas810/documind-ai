@@ -237,14 +237,21 @@ async def delete_document(document_id: str) -> None:
         path = document.get("_path")
         if path:
             Path(path).unlink(missing_ok=True)
+<<<<<<< HEAD
         logger.info("Deleted document %s (%s) and its vectors", document["name"], document_id)
     except OSError as exc:
         logger.exception("Could not fully delete document %s", document_id)
         raise HTTPException(status_code=500, detail="Could not delete the document file.") from exc
+=======
+        except OSError:
+            pass
+    document_store.remove(document_id)
+>>>>>>> origin/main
 
 
 @router.delete("", status_code=204)
 async def clear_documents() -> None:
+<<<<<<< HEAD
     for public_document in document_store.list():
         document = document_store.get(public_document["id"])
         if document is None:
@@ -258,3 +265,15 @@ async def clear_documents() -> None:
                 logger.exception("Could not remove document file %s", path)
                 raise HTTPException(status_code=500, detail="Could not delete a document file.") from exc
         document_store.remove(document["id"])
+=======
+    documents = document_store.list()
+    for document in documents:
+        stored = document_store.get(document["id"])
+        path = stored.get("_path") if stored else None
+        if path:
+            try:
+                Path(path).unlink(missing_ok=True)
+            except OSError:
+                pass
+    document_store.clear()
+>>>>>>> origin/main

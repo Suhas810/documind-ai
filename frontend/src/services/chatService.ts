@@ -24,7 +24,11 @@ export const chatService = {
     }
     const { data } = await api.post(
       '/api/chat/ask',
+<<<<<<< HEAD
       { question, documentId, documentIds, mode },
+=======
+      { question, documentId, documentIds },
+>>>>>>> origin/main
       { timeout: 130_000 },
     )
     return data
