@@ -1,4 +1,5 @@
 import logging
+import math
 
 import httpx
 
@@ -6,6 +7,61 @@ from app.core.config import settings
 from app.schemas.health import OllamaHealthResponse
 
 logger = logging.getLogger(__name__)
+
+
+async def embed_texts(
+    texts: list[str],
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> list[list[float]]:
+    """Create local semantic embeddings with the configured Ollama embedding model."""
+    if not texts:
+        return []
+    logger.info(
+        "Generating %d text embeddings with Ollama model %s",
+        len(texts),
+        settings.ollama_embedding_model,
+    )
+    try:
+        async with httpx.AsyncClient(
+            base_url=settings.ollama_base_url.rstrip("/"),
+            timeout=settings.ollama_timeout_seconds,
+            transport=transport,
+        ) as client:
+            response = await client.post(
+                "/api/embed",
+                json={"model": settings.ollama_embedding_model, "input": texts},
+            )
+            response.raise_for_status()
+            payload = response.json()
+    except httpx.TimeoutException as exc:
+        raise RuntimeError("Ollama embedding generation timed out.") from exc
+    except httpx.RequestError as exc:
+        raise RuntimeError(f"Could not connect to Ollama for embeddings: {exc}") from exc
+    except httpx.HTTPStatusError as exc:
+        raise RuntimeError(
+            f"Ollama returned HTTP {exc.response.status_code} while generating embeddings. "
+            f"Ensure '{settings.ollama_embedding_model}' is installed."
+        ) from exc
+    except ValueError as exc:
+        raise RuntimeError("Ollama returned an invalid embedding response.") from exc
+
+    embeddings = payload.get("embeddings") if isinstance(payload, dict) else None
+    if (
+        not isinstance(embeddings, list)
+        or len(embeddings) != len(texts)
+        or any(
+            not isinstance(vector, list)
+            or not vector
+            or any(
+                not isinstance(value, (int, float)) or not math.isfinite(value)
+                for value in vector
+            )
+            for vector in embeddings
+        )
+    ):
+        raise RuntimeError("Ollama returned an unexpected embedding response.")
+    logger.info("Generated %d text embeddings", len(embeddings))
+    return embeddings
 
 
 async def check_ollama_status(
@@ -112,22 +168,24 @@ async def check_ollama_status(
 async def generate_answer(
     prompt: str,
     transport: httpx.AsyncBaseTransport | None = None,
+    system: str | None = None,
 ) -> str:
     """Generate a response from Ollama using the configured model."""
+    logger.info("Generating answer with Ollama model %s", settings.ollama_model)
     try:
         async with httpx.AsyncClient(
             base_url=settings.ollama_base_url.rstrip("/"),
             timeout=settings.ollama_timeout_seconds,
             transport=transport,
         ) as client:
-            response = await client.post(
-                "/api/generate",
-                json={
-                    "model": settings.ollama_model,
-                    "prompt": prompt,
-                    "stream": False,
-                },
-            )
+            request_payload = {
+                "model": settings.ollama_model,
+                "prompt": prompt,
+                "stream": False,
+            }
+            if system:
+                request_payload["system"] = system
+            response = await client.post("/api/generate", json=request_payload)
             response.raise_for_status()
             payload = response.json()
     except httpx.TimeoutException as exc:
@@ -143,4 +201,5 @@ async def generate_answer(
 
     if not isinstance(payload, dict) or not isinstance(payload.get("response"), str):
         raise RuntimeError("Ollama returned an unexpected generation response.")
+    logger.info("Ollama answer generation completed")
     return payload["response"].strip()

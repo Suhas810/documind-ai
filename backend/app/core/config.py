@@ -22,7 +22,9 @@ class Settings(BaseSettings):
     ]
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "deepseek-r1:1.5b"
+    ollama_embedding_model: str = "nomic-embed-text"
     ollama_timeout_seconds: float = 120.0
+    rag_relevance_threshold: float = 0.55
     storage_dir: Path = BACKEND_DIR / "storage"
     upload_dir: Path = BACKEND_DIR / "storage" / "uploads"
 

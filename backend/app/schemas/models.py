@@ -7,6 +7,7 @@ class ChatRequest(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     question: str = Field(min_length=1)
+    mode: Literal["document", "general"] | None = None
     documentId: str | None = Field(
         default=None,
         validation_alias=AliasChoices("documentId", "document_id"),
@@ -19,7 +20,7 @@ class ChatRequest(BaseModel):
 
 class SourceReference(BaseModel):
     document: str
-    page: int
+    page: int | None = None
     snippet: str
 
 

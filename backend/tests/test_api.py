@@ -79,7 +79,13 @@ def test_ollama_health_returns_service_unavailable_when_disconnected(monkeypatch
     assert response.json()["status"] == "unavailable"
 
 
-def test_document_upload_list_and_delete() -> None:
+def test_document_upload_list_and_delete(monkeypatch) -> None:
+    from app.api.routes import documents
+
+    async def embeddings(texts: list[str]) -> list[list[float]]:
+        return [[1.0, 0.0] for _ in texts]
+
+    monkeypatch.setattr(documents, "embed_texts", embeddings)
     response = client.post(
         "/api/documents/upload",
         files={"files": ("notes.txt", b"DocuMind stores local knowledge.", "text/plain")},
@@ -95,9 +101,15 @@ def test_document_upload_list_and_delete() -> None:
     listed = client.get("/api/documents")
     assert listed.status_code == 200
     assert document["id"] in [item["id"] for item in listed.json()]
+    status = client.get(f"/api/documents/{document['id']}/status")
+    assert status.status_code == 200
+    assert status.json()["status"] == "Indexed"
 
     deleted = client.delete(f"/api/documents/{document['id']}")
     assert deleted.status_code == 204
+    from app.services.vector_store import vector_store
+
+    assert vector_store.search([1.0, 0.0], [document["id"]]) == []
 
 
 def test_chat_history(monkeypatch) -> None:

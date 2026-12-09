@@ -1,9 +1,8 @@
 # DocuMind AI backend
 
-## Stage 1: foundation and Ollama health
-
-This stage provides the FastAPI application, environment-based settings, and
-health checks for the API and the local Ollama runtime.
+DocuMind AI's FastAPI backend extracts text from documents, stores persistent
+document metadata and ChromaDB vectors locally, and answers document-mode
+questions using only relevant retrieved context.
 
 ### Setup
 
@@ -17,8 +16,15 @@ python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Start the local Ollama server and ensure `deepseek-r1:1.5b` is available. The
-Ollama URL and model can be changed in `backend/.env`.
+Start the local Ollama server and install both models:
+
+```powershell
+ollama pull deepseek-r1:1.5b
+ollama pull nomic-embed-text
+ollama serve
+```
+
+The Ollama URL and model names can be changed in `backend/.env`.
 
 ### Run
 
@@ -33,13 +39,29 @@ python -m uvicorn app.main:app --reload
   the configured model. It returns HTTP 503 when Ollama cannot be reached or
   the model is not installed.
 
-### Stage 2: document processing and chat
+### Document processing and chat
 
-The backend now provides:
+Uploads are extracted and split into overlapping chunks, embedded through
+Ollama's `nomic-embed-text` model, and persisted in `storage/chroma_db`.
+Document metadata is persisted in `storage/documents.sqlite3`; uploaded files
+remain in `storage/uploads`. PDF page numbers are retained when available.
+
+Document-mode chat embeds the question, searches only the selected document
+IDs, rejects results below the configured relevance threshold, then sends the
+retrieved chunks to `deepseek-r1:1.5b` with a document-only system prompt.
+If no relevant chunks are found, the backend returns the fixed not-found
+response without calling the generation model. General chat remains available
+as a separate mode.
+
+Available endpoints:
 
 - `GET /api/documents` to list indexed documents.
 - `POST /api/documents/upload` to upload PDF, DOCX, or TXT files.
-- `DELETE /api/documents/{id}` to remove a document and its uploaded file.
+- `GET /api/documents/{id}/status` to read document processing status.
+- `DELETE /api/documents/{id}` to remove a document and its vectors/files.
 - `POST /api/chat/ask` to answer a question using document context and Ollama.
 - `GET /api/chat/history` to list chat conversations.
 - `DELETE /api/chat/history/{id}` to remove a conversation.
+
+`python -m pip install -r requirements.txt` installs the required backend
+dependencies, including ChromaDB.

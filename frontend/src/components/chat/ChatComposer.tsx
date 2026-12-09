@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent } from 'react'
-import { ChevronDown, FileText, Image as ImageIcon, Plus, Send, Upload, X, FolderOpen } from '../../icons'
+import { FileText, Image as ImageIcon, Plus, Send, Upload, X, FolderOpen } from '../../icons'
 
 export interface AttachmentItem {
   id: string
@@ -42,6 +42,7 @@ export function ChatComposer({
   const imageInput = useRef<HTMLInputElement>(null)
   const textarea = useRef<HTMLTextAreaElement>(null)
   const sendingBlocked = loading || attachments.some(item => item.status === 'Uploading' || item.status === 'Processing')
+  const enterToSend = localStorage.getItem('documind.enterToSend') !== 'false'
 
   useEffect(() => {
     if (initialValue) setInput(initialValue)
@@ -64,7 +65,7 @@ export function ChatComposer({
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    if (enterToSend && event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault()
       submit()
     }
@@ -119,12 +120,20 @@ export function ChatComposer({
           )}
           <input ref={documentInput} type="file" accept=".pdf,.docx,.txt" multiple className="hidden" onChange={handleInput} />
           <input ref={imageInput} type="file" accept=".png,.jpg,.jpeg,.webp" multiple className="hidden" onChange={handleInput} />
-          <textarea ref={textarea} value={input} onChange={event => setInput(event.target.value)} onKeyDown={onKeyDown} rows={2} placeholder="Ask anything about your documents..." className="max-h-32 min-h-[56px] w-full resize-none bg-transparent px-4 pb-10 pt-3 text-sm outline-none placeholder:text-[#747C8D]" />
+          <textarea
+            ref={textarea}
+            value={input}
+            onChange={event => setInput(event.target.value)}
+            onKeyDown={onKeyDown}
+            rows={2}
+            placeholder="Ask anything about your documents..."
+            className="chat-composer-textarea max-h-32 min-h-[56px] w-full resize-none bg-transparent px-4 pb-10 pt-3 text-sm outline-none"
+            aria-label="Message"
+          />
           <div className="absolute bottom-2 left-2 flex items-center gap-1">
-            <button onClick={() => setMenuOpen(!menuOpen)} className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-elevated hover:text-white" title="Add attachments"><Plus size={18} /></button>
-            <button className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-muted hover:bg-elevated hover:text-white"><span>DeepSeek-R1 1.5B</span><ChevronDown size={13} /></button>
+            <button onClick={() => setMenuOpen(!menuOpen)} className="chat-composer-attach flex h-8 w-8 items-center justify-center rounded-lg" title="Add attachments" aria-label="Add attachments"><Plus size={18} /></button>
           </div>
-          <button onClick={submit} disabled={!input.trim() || sendingBlocked} className="absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white transition hover:bg-[#9A8EFF] disabled:cursor-not-allowed disabled:opacity-35" title="Send message"><Send size={16} /></button>
+          <button onClick={submit} disabled={!input.trim() || sendingBlocked} className="chat-composer-send absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-xl transition" title="Send message" aria-label="Send message"><Send size={16} /></button>
         </div>
       </div>
     </div>

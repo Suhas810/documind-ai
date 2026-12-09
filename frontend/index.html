@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0B0D12" />
     <meta name="description" content="Understand and explore your documents with a private, AI-powered workspace." />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('documind-landing-theme')
+        const theme = savedTheme === 'light' || savedTheme === 'dark'
+          ? savedTheme
+          : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+        document.documentElement.dataset.landingTheme = theme
+      } catch (_) {}
+    </script>
     <title>DocuMind AI</title>
   </head>
   <body>

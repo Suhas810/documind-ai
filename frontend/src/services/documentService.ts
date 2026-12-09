@@ -33,4 +33,8 @@ export const documentService = {
     if (isMockMode) return
     await api.delete(`/api/documents/${id}`)
   },
+  async clear(): Promise<void> {
+    if (isMockMode) return
+    await api.delete('/api/documents')
+  },
 }

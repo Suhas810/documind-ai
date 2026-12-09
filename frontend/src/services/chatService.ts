@@ -17,7 +17,11 @@ export const chatService = {
         ],
       }
     }
-    const { data } = await api.post('/api/chat/ask', { question, documentId, documentIds })
+    const { data } = await api.post(
+      '/api/chat/ask',
+      { question, documentId, documentIds },
+      { timeout: 130_000 },
+    )
     return data
   },
   async history(): Promise<Conversation[]> {
@@ -28,5 +32,9 @@ export const chatService = {
   async remove(id: string): Promise<void> {
     if (isMockMode) return
     await api.delete(`/api/chat/history/${id}`)
+  },
+  async clear(): Promise<void> {
+    if (isMockMode) return
+    await api.delete('/api/chat/history')
   },
 }
