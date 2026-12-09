@@ -7,7 +7,7 @@ DocuMind AI is a local-first document intelligence application for uploading fil
 ## Highlights
 
 - Premium responsive React and TypeScript interface.
-- Local document processing and in-memory document/chat stores.
+- Local document processing with persistent SQLite document metadata and ChromaDB vectors.
 - PDF, DOCX, TXT, PNG, JPG, JPEG, and WEBP support.
 - Context-aware chat responses with Ollama.
 - Retrieved source references in chat responses.
@@ -29,7 +29,7 @@ DocuMind AI is a local-first document intelligence application for uploading fil
 | AI runtime | Ollama |
 | Default model | DeepSeek-R1 1.5B |
 | Document text extraction | PyPDF, python-docx, Pillow, Tesseract OCR |
-| Storage | Local filesystem with in-memory document and conversation stores |
+| Storage | Local filesystem, SQLite document metadata, and persistent ChromaDB vectors |
 
 ## Features
 
@@ -47,6 +47,8 @@ DocuMind AI is a local-first document intelligence application for uploading fil
 - Multi-file upload support.
 - 25 MB per-file upload limit.
 - PDF, DOCX, TXT, PNG, JPG, JPEG, and WEBP validation.
+- Overlapping text chunks and local semantic embeddings via Ollama `nomic-embed-text`.
+- Persistent ChromaDB retrieval scoped to the selected document or documents.
 - Upload progress feedback.
 - Grid and list views.
 - Search and filtering by file type.
@@ -96,7 +98,9 @@ DocuMind-AI/
 │   │   │   └── store.py
 │   │   ├── schemas/
 │   │   ├── services/
-│   │   │   └── ollama_service.py
+│   │   │   ├── document_store.py
+│   │   │   ├── ollama_service.py
+│   │   │   └── vector_store.py
 │   │   └── main.py
 │   ├── storage/
 │   │   ├── chroma_db/
@@ -151,6 +155,7 @@ Install Ollama from [https://ollama.com/](https://ollama.com/), then run:
 
 ```powershell
 ollama pull deepseek-r1:1.5b
+ollama pull nomic-embed-text
 ollama serve
 ```
 
@@ -175,7 +180,9 @@ APP_VERSION=1.0.0
 CORS_ORIGINS=["http://localhost:5173","http://127.0.0.1:5173"]
 OLLAMA_BASE_URL=http://localhost:11434
 OLLAMA_MODEL=deepseek-r1:1.5b
+OLLAMA_EMBEDDING_MODEL=nomic-embed-text
 OLLAMA_TIMEOUT_SECONDS=120
+RAG_RELEVANCE_THRESHOLD=0.55
 ```
 
 Start the API:
@@ -203,14 +210,17 @@ npm run dev
 
 Open `http://localhost:5173`.
 
-The frontend uses `http://localhost:8000` by default. Override it with a Vite environment variable:
+The frontend uses `http://localhost:8000` by default and connects to the live
+backend unless mock mode is explicitly enabled. Configure it with Vite
+environment variables:
 
 ```env
 VITE_API_BASE_URL=http://localhost:8000
 VITE_MOCK_MODE=false
 ```
 
-Set `VITE_MOCK_MODE=true` or omit it to use the existing frontend mock data. Set it to `false` to use the FastAPI backend.
+Set `VITE_MOCK_MODE=true` to use sample frontend data. The default (`false`)
+uses the FastAPI backend and real document retrieval.
 
 ## Running a Production Build
 
@@ -230,8 +240,9 @@ The production build is written to `frontend/dist`.
 | GET | `/api/health/ollama` | Check Ollama and model availability |
 | GET | `/api/documents` | List uploaded documents |
 | POST | `/api/documents/upload` | Upload and process documents |
+| GET | `/api/documents/{document_id}/status` | Check document processing status |
 | DELETE | `/api/documents/{document_id}` | Delete a document |
-| POST | `/api/chat/ask` | Generate an Ollama answer |
+| POST | `/api/chat/ask` | Generate a document-grounded or general Ollama answer |
 | GET | `/api/chat/history` | List chat conversations |
 | DELETE | `/api/chat/history/{conversation_id}` | Delete a conversation |
 
@@ -247,16 +258,16 @@ Upload or select documents
 FastAPI receives and processes files
   |
   v
-Text and OCR extraction
+Text extraction and overlapping chunking
   |
   v
-Document chunks stored locally
+Ollama embeddings stored persistently in ChromaDB
   |
   v
-Relevant context selected for the question
+Question embedding and selected-document-only vector search
   |
   v
-Ollama and DeepSeek-R1 generate an answer
+Relevant context thresholded before DeepSeek-R1 generation
   |
   v
 React chat interface displays the answer and sources
@@ -285,7 +296,7 @@ For production deployment, add:
 - Encrypted secrets and environment management.
 - File scanning and malware checks.
 - Production HTTPS and CORS configuration.
-- Persistent vector storage and retrieval.
+- Server-side document ownership and authorization.
 - Request auditing and centralized error logging.
 - Backup, retention, and deletion policies.
 
