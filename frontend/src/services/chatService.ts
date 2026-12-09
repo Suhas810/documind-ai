@@ -3,7 +3,12 @@ import type { ChatMessage, Conversation } from '../types'
 import { mockConversations } from '../data/mock'
 
 export const chatService = {
-  async ask(question: string, documentId?: string, documentIds?: string[]): Promise<ChatMessage> {
+  async ask(
+    question: string,
+    documentId?: string,
+    documentIds?: string[],
+    mode: 'document' | 'general' = 'document',
+  ): Promise<ChatMessage> {
     if (isMockMode) {
       await new Promise(resolve => setTimeout(resolve, 900))
       return {
@@ -19,7 +24,7 @@ export const chatService = {
     }
     const { data } = await api.post(
       '/api/chat/ask',
-      { question, documentId, documentIds },
+      { question, documentId, documentIds, mode },
       { timeout: 130_000 },
     )
     return data

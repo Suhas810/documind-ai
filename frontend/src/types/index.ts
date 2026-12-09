@@ -23,7 +23,7 @@ export interface Conversation {
 
 export interface SourceReference {
   document: string
-  page: number
+  page?: number | null
   snippet: string
 }
 

@@ -22,6 +22,7 @@ export function Chat({ embedded = false }: { embedded?: boolean }) {
   const [loading, setLoading] = useState(false)
   const [panelOpen, setPanelOpen] = useState(true)
   const [attachments, setAttachments] = useState<AttachmentItem[]>([])
+  const [chatMode, setChatMode] = useState<'document' | 'general'>('document')
   const [documents, setDocuments] = useState<DocFile[]>([])
   const [selectedExisting, setSelectedExisting] = useState<DocFile[]>([])
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -29,6 +30,12 @@ export function Chat({ embedded = false }: { embedded?: boolean }) {
   const [slowResponse, setSlowResponse] = useState(false)
   const slowTimer = useRef<number | null>(null)
   const { toast } = useToast()
+  const activeDocumentCount =
+    attachments.filter(item => item.status === 'Indexed' && item.documentId).length +
+    selectedExisting.length
+  const activeDocumentName =
+    selectedExisting[0]?.name ||
+    attachments.find(item => item.status === 'Indexed' && item.documentId)?.file.name
 
   useEffect(() => {
     documentService.list().then(setDocuments).catch(() => setDocuments([]))
@@ -61,6 +68,7 @@ export function Chat({ embedded = false }: { embedded?: boolean }) {
       status: 'Uploading',
       progress: 12,
     }))
+    if (valid.length) setChatMode('document')
     if (rejected.length) {
       for (const file of rejected) items.push({
         id: `attachment-${crypto.randomUUID()}`,
@@ -93,6 +101,21 @@ export function Chat({ embedded = false }: { embedded?: boolean }) {
     })
   }
 
+  function clearDocumentContext() {
+    for (const attachment of attachments) {
+      if (attachment.previewUrl) URL.revokeObjectURL(attachment.previewUrl)
+    }
+    setAttachments([])
+    setSelectedExisting([])
+  }
+
+  function selectDocument(document: DocFile) {
+    setChatMode('document')
+    setSelectedExisting(current =>
+      current.some(item => item.id === document.id) ? current : [...current, document],
+    )
+  }
+
   async function send(text: string) {
     const question = text.trim()
     if (!question || loading) return
@@ -106,7 +129,7 @@ export function Chat({ embedded = false }: { embedded?: boolean }) {
         ...attachments.filter(item => item.status === 'Indexed' && item.documentId).map(item => item.documentId!),
         ...selectedExisting.map(document => document.id),
       ]
-      const answer = await chatService.ask(question, documentIds[0], documentIds)
+      const answer = await chatService.ask(question, documentIds[0], documentIds, chatMode)
       setMessages(current => [...current, answer])
     } catch (error) {
       setChatError(getApiErrorMessage(error, 'I could not reach the local backend or Ollama. Please verify FastAPI and Ollama are running.'))
@@ -122,7 +145,12 @@ export function Chat({ embedded = false }: { embedded?: boolean }) {
     <div className={embedded ? 'relative flex min-h-0 flex-1 overflow-hidden' : 'relative flex h-dvh overflow-hidden'}>
       <section className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-[64px] shrink-0 items-center px-5 md:px-7">
-          <div><h1 className="text-sm font-semibold">New conversation</h1><p className="mt-0.5 text-[10px] text-muted">{selectedExisting[0]?.name || attachments[0]?.file.name || 'Local workspace'}</p></div>
+          <div><h1 className="text-sm font-semibold">New conversation</h1><p className="mt-0.5 text-[10px] text-muted">{chatMode === 'general' ? 'General chat' : activeDocumentName || 'Document mode · attach or select a document'}</p></div>
+          <div className="ml-auto mr-3 flex rounded-lg border border-line bg-card p-0.5" role="group" aria-label="Chat mode">
+            <button type="button" aria-pressed={chatMode === 'document'} onClick={() => setChatMode('document')} className={`rounded-md px-2.5 py-1.5 text-[10px] ${chatMode === 'document' ? 'bg-accent/15 text-accent' : 'text-muted'}`}>Document</button>
+            <button type="button" aria-pressed={chatMode === 'general'} onClick={() => setChatMode('general')} className={`rounded-md px-2.5 py-1.5 text-[10px] ${chatMode === 'general' ? 'bg-accent/15 text-accent' : 'text-muted'}`}>General</button>
+          </div>
+          {activeDocumentCount > 0 && <button onClick={clearDocumentContext} className="mr-2 text-[10px] text-muted hover:text-foreground">Clear documents</button>}
           <button onClick={() => {
             if (messages.length && localStorage.getItem('documind.confirmClearChat') !== 'false' && !window.confirm('Clear the messages in this conversation?')) return
             setMessages([])
@@ -152,7 +180,7 @@ export function Chat({ embedded = false }: { embedded?: boolean }) {
           onSend={send}
           initialValue={initialPrompt}
           existingDocuments={documents}
-          onBrowseDocument={document => setSelectedExisting(current => current.some(item => item.id === document.id) ? current : [...current, document as DocFile])}
+          onBrowseDocument={document => selectDocument(document as DocFile)}
         />
       </section>
       {panelOpen && <aside className="hidden w-[290px] shrink-0 border-l border-line bg-sidebar p-5 2xl:block"><DocumentContextPanel attachments={attachments} selectedExisting={selectedExisting} messages={messages} onClose={() => setPanelOpen(false)} /></aside>}
@@ -200,7 +228,7 @@ function DocumentContextPanel({
         <h3 className="mb-2 mt-6 text-[10px] font-bold uppercase tracking-widest text-muted">Retrieved sources</h3>
         <div className="space-y-2">{sources.map((source, index) => (
           <details key={`${source.document}-${source.page}-${index}`} className="rounded-xl border border-line bg-card p-3">
-            <summary className="cursor-pointer list-none text-xs"><span className="text-mint">{source.document}</span><span className="float-right text-muted">Page {source.page}</span></summary>
+            <summary className="cursor-pointer list-none text-xs"><span className="text-mint">{source.document}</span>{source.page != null && <span className="float-right text-muted">Page {source.page}</span>}</summary>
             <p className="mt-2 border-t border-line pt-2 text-[11px] leading-5 text-muted">{source.snippet}</p>
           </details>
         ))}</div>
@@ -213,5 +241,5 @@ function Message({ message }: { message: ChatMessage }) {
   async function copy() { await navigator.clipboard.writeText(message.content) }
   const showTimestamps = localStorage.getItem('documind.showTimestamps') !== 'false'
   if (message.role === 'user') return <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="ml-auto max-w-[75%]"><div className="chat-user-message rounded-2xl rounded-br-md px-4 py-3 text-sm leading-6">{message.content}</div>{showTimestamps && <p className="mt-1 text-right text-[9px] text-muted">{message.timestamp}</p>}</motion.div>
-  return <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="max-w-[90%]"><div className="flex gap-3"><div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-accent/30 bg-accent/10 text-accent"><Bot size={16} /></div><div className="min-w-0 flex-1"><div className="markdown text-sm leading-6"><ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown></div>{message.sources && <div className="mt-4 space-y-2">{message.sources.map((source, i) => <details key={i} className="rounded-lg border border-line bg-card p-3"><summary className="cursor-pointer text-xs text-mint">{source.document} · Page {source.page}</summary><p className="mt-2 border-t border-line pt-2 text-xs leading-5 text-muted">{source.snippet}</p></details>)}</div>}<div className="mt-3 flex items-center gap-1 text-muted">{showTimestamps && <span className="mr-2 text-[9px]">{message.timestamp}</span>}<button onClick={copy} className="icon-button" title="Copy"><Copy size={13} /></button><button className="icon-button" title="Regenerate"><RefreshCw size={13} /></button><button className="icon-button" title="Helpful"><ThumbsUp size={13} /></button><button className="icon-button" title="Not helpful"><ThumbsDown size={13} /></button></div></div></div></motion.div>
+  return <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="max-w-[90%]"><div className="flex gap-3"><div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-accent/30 bg-accent/10 text-accent"><Bot size={16} /></div><div className="min-w-0 flex-1"><div className="markdown text-sm leading-6"><ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown></div>{message.sources && <div className="mt-4 space-y-2">{message.sources.map((source, i) => <details key={i} className="rounded-lg border border-line bg-card p-3"><summary className="cursor-pointer text-xs text-mint">{source.document}{source.page != null ? ` · Page ${source.page}` : ''}</summary><p className="mt-2 border-t border-line pt-2 text-xs leading-5 text-muted">{source.snippet}</p></details>)}</div>}<div className="mt-3 flex items-center gap-1 text-muted">{showTimestamps && <span className="mr-2 text-[9px]">{message.timestamp}</span>}<button onClick={copy} className="icon-button" title="Copy"><Copy size={13} /></button><button className="icon-button" title="Regenerate"><RefreshCw size={13} /></button><button className="icon-button" title="Helpful"><ThumbsUp size={13} /></button><button className="icon-button" title="Not helpful"><ThumbsDown size={13} /></button></div></div></div></motion.div>
 }
